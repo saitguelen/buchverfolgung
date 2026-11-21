@@ -23,6 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     if ($invite_code !== $expected_code) {
         $error = __('invalid_invite_code');
+    } elseif (strlen($username) < 3 || strlen($username) > 50) {
+        $error = 'Benutzername muss 3-50 Zeichen lang sein.';
+    } elseif (!preg_match('/^[a-zA-Z0-9_\-\.]+$/', $username)) {
+        $error = 'Benutzername darf nur Buchstaben, Zahlen, _, - und . enthalten.';
     } elseif (strlen($password) < 6) {
         $error = __('password_too_short');
     } elseif ($password !== $password_repeat) {

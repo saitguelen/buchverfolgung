@@ -18,11 +18,13 @@ if ($db_url_env) {
 
 try {
     $pdo = new PDO($dsn, $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES   => false,
     ]);
 } catch (PDOException $e) {
-    die("Datenbankverbindungsfehler: " . $e->getMessage());
+    error_log("DB Verbindungsfehler: " . $e->getMessage());
+    die("Ein Datenbankfehler ist aufgetreten. Bitte versuche es später erneut.");
 }
 
 // Tabellen automatisch erstellen
@@ -58,7 +60,12 @@ $pdo->exec($sql);
 // Ersten Admin erstellen, falls keine Benutzer existieren
 $stmt = $pdo->query("SELECT COUNT(*) FROM users");
 if ($stmt->fetchColumn() == 0) {
-    $admin_password = getenv('ADMIN_PASSWORD') ?: 'admin123';
+    $admin_password = getenv('ADMIN_PASSWORD');
+    if (!$admin_password) {
+        error_log("KRITISCH: ADMIN_PASSWORD Umgebungsvariable nicht gesetzt!");
+        $admin_password = bin2hex(random_bytes(16));
+        error_log("Temporäres Admin-Passwort: " . $admin_password);
+    }
     $hash = password_hash($admin_password, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare("INSERT INTO users (username, password_hash, role) VALUES ('admin', ?, 'admin')");
     $stmt->execute([$hash]);

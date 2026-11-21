@@ -1,6 +1,14 @@
 <?php
 // Session sicher starten
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => false, // auf true setzen wenn HTTPS verfügbar
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
     session_start();
 }
 
@@ -68,7 +76,17 @@ function require_login() {
 function require_admin() {
     require_login();
     if (!is_admin()) {
+        http_response_code(403);
         die("Zugriff verweigert. Nur für Administratoren.");
     }
+}
+
+// Eingabe bereinigen: trim + htmlspecialchars + Längenbegrenzung
+function sanitize_input(string $str, int $max_len = 255): string {
+    $str = trim($str);
+    if (strlen($str) > $max_len) {
+        $str = substr($str, 0, $max_len);
+    }
+    return htmlspecialchars($str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 ?>

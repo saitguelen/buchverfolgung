@@ -17,6 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user_id !== $_SESSION['user_id']) {
                 $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
                 $stmt->execute([$user_id]);
+                error_log("[AUDIT] Admin '{$_SESSION['user_id']}' löschte Benutzer ID={$user_id}");
                 $success = __('delete');
             }
         } elseif ($_POST['action'] === 'add_goal') {
@@ -28,17 +29,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user_id && $name && $target > 0 && $unit) {
                 $stmt = $pdo->prepare("INSERT INTO goals (user_id, name, target, unit) VALUES (?, ?, ?, ?)");
                 $stmt->execute([$user_id, $name, $target, $unit]);
+                error_log("[AUDIT] Admin '{$_SESSION['user_id']}' fügte Ziel '{$name}' für Benutzer ID={$user_id} hinzu");
                 $success = __('save');
             }
         } elseif ($_POST['action'] === 'delete_goal') {
             $goal_id = (int)$_POST['goal_id'];
             $stmt = $pdo->prepare("DELETE FROM goals WHERE id = ?");
             $stmt->execute([$goal_id]);
+            error_log("[AUDIT] Admin '{$_SESSION['user_id']}' löschte Ziel ID={$goal_id}");
             $success = __('delete');
         } elseif ($_POST['action'] === 'reset_weekly') {
             $week_start = get_week_start();
             $stmt = $pdo->prepare("UPDATE progress SET current_value = 0 WHERE week_start = ?");
             $stmt->execute([$week_start]);
+            error_log("[AUDIT] Admin '{$_SESSION['user_id']}' setzte Wochendaten zurück (week_start={$week_start})");
             $success = __('reset_weekly') . ' - ' . __('status_done');
         }
     }
