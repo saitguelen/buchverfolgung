@@ -14,7 +14,7 @@ Eine wöchentliche Zielverfolgungs-Webanwendung für Buchclubs. Komplett in Vani
   - Mitglieder aus dem System löschen.
   - Ziele für andere Mitglieder hinzufügen.
   - Ziele von anderen Mitgliedern löschen.
-  - Einen manuellen "Reset" des wöchentlichen Fortschritts durchführen.
+  - Einen manuellen "Reset" des wöchentlichen Fortschritts durchführen. Achtung wöchentlichen nicht monatlichen. 
   - Einen detaillierten Bericht über alle Nutzer einsehen.
 - **Member (Mitglied):** Kann sich einloggen, eigene Ziele setzen und den eigenen Fortschritt aktualisieren.
 

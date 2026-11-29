@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/authentifizierung.php';
 require_once __DIR__ . '/sprache.php';
+
+// HTTP Security Headers
+header('X-Frame-Options: SAMEORIGIN');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($aktuelle_sprache) ?>">
@@ -28,9 +33,6 @@ require_once __DIR__ . '/sprache.php';
         </nav>
         <div class="lang-selector">
             <form action="" method="GET">
-                <?php foreach ($_GET as $key => $val): if ($key != 'lang'): ?>
-                    <input type="hidden" name="<?= htmlspecialchars($key) ?>" value="<?= htmlspecialchars($val) ?>">
-                <?php endif; endforeach; ?>
                 <button type="submit" name="lang" value="tr" class="<?= $aktuelle_sprache == 'tr' ? 'active' : '' ?>">🇹🇷</button>
                 <button type="submit" name="lang" value="de" class="<?= $aktuelle_sprache == 'de' ? 'active' : '' ?>">🇩🇪</button>
                 <button type="submit" name="lang" value="en" class="<?= $aktuelle_sprache == 'en' ? 'active' : '' ?>">🇬🇧</button>
